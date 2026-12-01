@@ -1,0 +1,8 @@
+# gta6-clipper runtime files
+.claude/skills/gta6-clipper/.venv/
+.claude/skills/gta6-clipper/work/
+.claude/skills/gta6-clipper/backups/
+.claude/skills/gta6-clipper/trace/
+.claude/skills/gta6-clipper/.env
+__pycache__/
+clips/
