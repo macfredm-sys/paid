@@ -12,7 +12,7 @@
           ]
         }
       },
-      "id": "a30d64de-e1c2-468c-aaac-f04d66ebc9f5",
+      "id": "6ff6008f-bdbc-45fa-ac4f-28a0a3feb534",
       "name": "Every 2 Hours",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -41,7 +41,7 @@
         },
         "options": {}
       },
-      "id": "074de6bf-63e3-42f1-ae97-a9e650633ad1",
+      "id": "15cd7c8f-3778-443b-abcb-198d6910da56",
       "name": "Paste a Video Link",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -49,56 +49,56 @@
         0,
         420
       ],
-      "webhookId": "bca54a5f-86c1-4df1-90b2-d74d86068f96"
+      "webhookId": "c921ecd8-573c-4be6-943a-ee3d60fde1ec"
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "01a42de9-be6d-4e3b-ad9a-972d5b0889dd",
+              "id": "eee24262-03d0-4ff6-9733-52e53d410ce2",
               "name": "channelIds",
               "value": "UC6VcWc1rAoWdBCM0JxrRQ3A # Rockstar Games\nUCWsDFcIhY2DBi3GB5uykGXA # IShowSpeed\nUCvCfpQXRXdJdL07pzTIA6Cw # Kai Cenat Live\nUCoEmptob-eEGKk18c2VplJg # Kai Cenat\nUCmDTrq0LNgPodDOFZiSbsww # xQc\nUCjiXtODGCCulmhwypZAWSag # Jynxzi\nUC63anZxfVGHUEmfBAf5w7pw # CaseOh\nUCh2aTKSbIyxpnOsbHsmV-ig # Agent 00",
               "type": "string"
             },
             {
-              "id": "2fbbedc9-517a-4eda-a7f0-ff3265f44cd2",
+              "id": "161c915e-92a9-420d-be85-dc43918f25f0",
               "name": "keywords",
               "value": "GTA 6, GTA VI, GTA6, Grand Theft Auto VI, Vice City, Leonida",
               "type": "string"
             },
             {
-              "id": "d11f5c1a-7667-4a55-b731-9b07b2209e02",
+              "id": "01f49833-f1bb-4f0b-bcb2-09ae41482e6d",
               "name": "niche",
               "value": "GTA 6 gaming Shorts (reactions, gameplay, streamer moments)",
               "type": "string"
             },
             {
-              "id": "6bb0c6f0-2258-4a81-8529-ce82010d4833",
+              "id": "3107c0dd-70c1-4b35-8bac-838b8cd875e8",
               "name": "lookbackHours",
               "value": 24,
               "type": "number"
             },
             {
-              "id": "384c46af-045c-4a53-aff5-eb6f46d7ff38",
+              "id": "33f1a9d9-6b7a-452c-9196-f11097beb677",
               "name": "maxVideosPerRun",
               "value": 8,
               "type": "number"
             },
             {
-              "id": "04e539a4-440b-4f3f-99ba-7ad572bf2590",
+              "id": "299742a7-14be-4a95-b90b-86640e45bb41",
               "name": "includeShorts",
               "value": false,
               "type": "boolean"
             },
             {
-              "id": "fdbad2c4-d8cc-4649-b1c6-57f2e43ab7ae",
+              "id": "457b7c9b-ab82-4bd6-acd1-578bd51afe67",
               "name": "searchDescriptions",
               "value": false,
               "type": "boolean"
             },
             {
-              "id": "a01fda11-fcee-4469-86df-e7d353ec2111",
+              "id": "ef5dc99f-1103-4b6d-a13d-dc378e7653d4",
               "name": "notifyEmail",
               "value": "you@example.com",
               "type": "string"
@@ -108,7 +108,7 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "a39ee3d2-be14-45ba-93ce-820571b53584",
+      "id": "b05ff3b7-a9c3-4d43-935b-b574caf75d8a",
       "name": "Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -130,7 +130,7 @@
           },
           "conditions": [
             {
-              "id": "be780878-1530-4315-91e2-b74ddb942cc3",
+              "id": "c7840296-e1b0-49c5-98bd-f0fef496e32a",
               "leftValue": "={{ $json['Video URL'] }}",
               "rightValue": "",
               "operator": {
@@ -145,7 +145,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "30e19a5e-9642-4a59-bcc5-79da3038c338",
+      "id": "ca0eb2f6-3651-4716-827a-b7e70b315611",
       "name": "Manual or Scheduled?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -158,7 +158,7 @@
       "parameters": {
         "jsCode": "// One item per YouTube channel listed in Config.channelIds\nconst cfg = $('Config').first().json;\nconst ids = String(cfg.channelIds || '')\n  .split('\\n')\n  .map(line => line.split('#')[0].trim())\n  .filter(id => /^UC[\\w-]{22}$/.test(id));\n\nreturn ids.map(id => ({\n  json: { channelId: id, feedUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${id}` },\n}));"
       },
-      "id": "54f20d0b-eeed-479b-988b-563f02de496f",
+      "id": "48af317f-50c1-4ea1-b7ba-94da69f91ee1",
       "name": "Build Feed URLs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -180,7 +180,7 @@
           "timeout": 20000
         }
       },
-      "id": "ddc2c0ec-be80-472d-b235-332be8ee17ee",
+      "id": "4ed9ad4c-9d20-4fde-9617-cf08dc2919e5",
       "name": "Fetch Channel Feed",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -196,7 +196,7 @@
       "parameters": {
         "jsCode": "// Parse the YouTube RSS feeds, keep fresh videos that match your keywords,\n// rank them by views and cap how many go to the AI (controls cost).\nconst cfg = $('Config').first().json;\nconst lookbackMs = Number(cfg.lookbackHours || 24) * 3600 * 1000;\nconst maxVideos = Number(cfg.maxVideosPerRun || 8);\nconst includeShorts = cfg.includeShorts === true || cfg.includeShorts === 'true';\n// Off by default: many channels put \"GTA 6\" in every description's boilerplate\nconst searchDescriptions = cfg.searchDescriptions === true || cfg.searchDescriptions === 'true';\nconst keywords = String(cfg.keywords || '')\n  .split(',').map(k => k.trim().toLowerCase()).filter(Boolean);\n\nconst decode = s => String(s || '')\n  .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n  .replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").trim();\nconst tag = (block, name) => {\n  const m = block.match(new RegExp(`<${name}[^>]*>([\\\\s\\\\S]*?)</${name}>`));\n  return m ? decode(m[1]) : '';\n};\nconst attr = (block, name, a) => {\n  const m = block.match(new RegExp(`<${name}[^>]*\\\\s${a}=\"([^\"]*)\"`));\n  return m ? decode(m[1]) : '';\n};\n\nconst now = Date.now();\nconst videos = [];\nfor (const item of $input.all()) {\n  const xml = item.json.xml;\n  if (typeof xml !== 'string' || !xml.includes('<feed')) continue; // feed failed: skip\n  const channel = tag(xml.split('<entry>')[0], 'title');\n  for (const entry of xml.split('<entry>').slice(1)) {\n    const videoId = tag(entry, 'yt:videoId');\n    const title = tag(entry, 'title');\n    const description = tag(entry, 'media:description');\n    const link = attr(entry, 'link', 'href');\n    const published = tag(entry, 'published');\n    const isShort = link.includes('/shorts/');\n    const views = Number(attr(entry, 'media:statistics', 'views') || 0);\n\n    if (!videoId || !published) continue;\n    if (now - new Date(published).getTime() > lookbackMs) continue;\n    if (isShort && !includeShorts) continue;\n    const haystack = (searchDescriptions ? `${title} ${description}` : title).toLowerCase();\n    if (keywords.length && !keywords.some(k => haystack.includes(k))) continue;\n\n    videos.push({\n      videoId, title, channel, isShort, views, published,\n      url: `https://www.youtube.com/watch?v=${videoId}`,\n      thumbnail: attr(entry, 'media:thumbnail', 'url'),\n      description: description.slice(0, 1500),\n      notes: '',\n      source: 'scheduled',\n    });\n  }\n}\n\nvideos.sort((a, b) => b.views - a.views);\nreturn videos.slice(0, maxVideos).map(v => ({ json: v }));"
       },
-      "id": "e2400af6-3ab2-4f8f-a091-cb3270f59f8f",
+      "id": "45c42f31-e08d-4432-bda3-78f3df984e82",
       "name": "Parse & Filter New Videos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -207,13 +207,14 @@
     },
     {
       "parameters": {
-        "operation": "removeItemsRepeatedInPreviousExecutions",
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
         "dedupeValue": "={{ $json.videoId }}",
         "options": {
           "historySize": 10000
         }
       },
-      "id": "e665caf1-7a55-4df8-a81e-231e3a367b7c",
+      "id": "199e28c5-3d3e-4894-bd83-1431b7c3d697",
       "name": "Skip Already Processed",
       "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
@@ -242,7 +243,7 @@
           "timeout": 20000
         }
       },
-      "id": "8dc89bb3-b179-4a77-9bd2-73686160d3ce",
+      "id": "a1642078-5b63-493f-b1f0-cee640bbe150",
       "name": "Get Video Info",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -257,67 +258,67 @@
         "assignments": {
           "assignments": [
             {
-              "id": "fdff4e69-03a6-4b14-9422-0f605169b7d9",
+              "id": "e22b4870-d62d-4659-aab3-4c11430a2bd7",
               "name": "videoId",
               "value": "={{ (($('Manual or Scheduled?').item.json['Video URL'] || '').match(/(?:v=|youtu\\.be\\/|shorts\\/|live\\/)([\\w-]{11})/) || [])[1] || '' }}",
               "type": "string"
             },
             {
-              "id": "35308986-230a-4d97-a45b-36975d1b9d9f",
+              "id": "771f3f11-6cd1-4114-b672-758debcd1792",
               "name": "title",
               "value": "={{ $json.title || 'Unknown title' }}",
               "type": "string"
             },
             {
-              "id": "2995b2ed-9feb-47f6-9f7a-713df7212e63",
+              "id": "03b404e0-95f6-45a0-9b56-297d19628cdd",
               "name": "channel",
               "value": "={{ $json.author_name || 'Unknown channel' }}",
               "type": "string"
             },
             {
-              "id": "77068c15-0eef-4147-ab81-5b7b57502fe1",
+              "id": "f7c24c75-b3d1-4587-aad0-df2934f8e0a0",
               "name": "url",
               "value": "={{ $('Manual or Scheduled?').item.json['Video URL'] }}",
               "type": "string"
             },
             {
-              "id": "2532ee21-1c3a-443f-b5f9-47821b8cce4c",
+              "id": "dc52db3f-2bc9-4258-9c68-283ad46817b6",
               "name": "thumbnail",
               "value": "={{ $json.thumbnail_url || '' }}",
               "type": "string"
             },
             {
-              "id": "a66bb202-0cc3-48cd-b5f2-ec700f273ff0",
+              "id": "17e62a95-f26a-433d-8dda-c83dcd6c4686",
               "name": "isShort",
               "value": "={{ $('Manual or Scheduled?').item.json['Video URL'].includes('/shorts/') }}",
               "type": "boolean"
             },
             {
-              "id": "5911bd7c-2df7-485b-8075-0483a1537774",
+              "id": "cd46db02-a111-480f-b528-a0899595c127",
               "name": "views",
               "value": 0,
               "type": "number"
             },
             {
-              "id": "40653f2a-194e-4b47-b4be-bbbbdeee0e6f",
+              "id": "2f724f31-ee05-4368-8778-afa35af41e73",
               "name": "published",
               "value": "={{ $now.toISO() }}",
               "type": "string"
             },
             {
-              "id": "b157a727-5a91-4aca-85f4-04944e22b264",
+              "id": "e1e8a7fb-50d0-494c-a476-bf0e87ff1d45",
               "name": "description",
               "value": "",
               "type": "string"
             },
             {
-              "id": "d344ce24-f8de-4208-b4ec-743761dad998",
+              "id": "cf136cde-5098-4947-b075-87b9db9d51f6",
               "name": "notes",
               "value": "={{ $('Manual or Scheduled?').item.json['Notes for the agent'] || '' }}",
               "type": "string"
             },
             {
-              "id": "e5a10a13-73f1-4f4c-b47d-57c6f1e9891d",
+              "id": "8e54b66c-9867-4cff-9f5e-7cba6b186b71",
               "name": "source",
               "value": "manual",
               "type": "string"
@@ -326,7 +327,7 @@
         },
         "options": {}
       },
-      "id": "26139f26-6170-4b26-b1c0-e32a000d4370",
+      "id": "bc1d38de-fd92-4262-a74d-7e6fe7d79113",
       "name": "Normalize Manual Video",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -337,7 +338,7 @@
     },
     {
       "parameters": {},
-      "id": "fc36d9cd-5f97-47a6-8d57-6f8f41f0691d",
+      "id": "c2bdf1b9-9fa5-42d0-90ce-71545d3ea6d7",
       "name": "Video Queue",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
@@ -356,7 +357,7 @@
           "maxIterations": 5
         }
       },
-      "id": "8e0a39c7-4f15-48d3-910d-292c30c4d435",
+      "id": "937643b4-77ea-46e8-b5e3-77b3b95b25ba",
       "name": "Shorts Content Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2,
@@ -381,10 +382,10 @@
           "temperature": 0.7
         }
       },
-      "id": "568247c8-b79b-4c44-9ae1-593b42c52e21",
+      "id": "cbd90c80-7989-4744-97ab-f5479760c4c3",
       "name": "Claude",
       "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
-      "typeVersion": 1.3,
+      "typeVersion": 1.6,
       "position": [
         1720,
         520
@@ -395,7 +396,7 @@
         "schemaType": "manual",
         "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"worth_clipping\": {\n      \"type\": \"boolean\"\n    },\n    \"priority\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"high\",\n        \"medium\",\n        \"low\"\n      ]\n    },\n    \"why\": {\n      \"type\": \"string\",\n      \"description\": \"One sentence: why this priority\"\n    },\n    \"creator_credit\": {\n      \"type\": \"string\"\n    },\n    \"hook_titles\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"minItems\": 3,\n      \"maxItems\": 3\n    },\n    \"short_title\": {\n      \"type\": \"string\",\n      \"description\": \"Up to 70 characters, creator name first\"\n    },\n    \"clip_ideas\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"moment\": {\n            \"type\": \"string\"\n          },\n          \"hook\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"moment\",\n          \"hook\"\n        ]\n      },\n      \"maxItems\": 5\n    },\n    \"caption\": {\n      \"type\": \"string\",\n      \"description\": \"On-screen caption / first line\"\n    },\n    \"youtube_shorts_post\": {\n      \"type\": \"string\"\n    },\n    \"tiktok_post\": {\n      \"type\": \"string\"\n    },\n    \"instagram_post\": {\n      \"type\": \"string\"\n    },\n    \"hashtags\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"minItems\": 3,\n      \"maxItems\": 5\n    }\n  },\n  \"required\": [\n    \"worth_clipping\",\n    \"priority\",\n    \"why\",\n    \"creator_credit\",\n    \"hook_titles\",\n    \"short_title\",\n    \"clip_ideas\",\n    \"caption\",\n    \"youtube_shorts_post\",\n    \"tiktok_post\",\n    \"instagram_post\",\n    \"hashtags\"\n  ]\n}"
       },
-      "id": "86980a5f-acbc-46df-b823-a539da0d23b3",
+      "id": "8a51e970-1efe-4f68-b4e8-2f57419dfd99",
       "name": "Structured Output",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
@@ -415,7 +416,7 @@
           },
           "conditions": [
             {
-              "id": "b9c4c023-ead9-49cf-a77a-e70c0664156d",
+              "id": "de361d66-8a39-4902-a94a-86cf8401b5e6",
               "leftValue": "={{ $json.output }}",
               "rightValue": "",
               "operator": {
@@ -430,7 +431,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "a0539f7f-f34f-41d0-8fed-f39f7f0353f9",
+      "id": "cf953a74-c697-4fba-ad43-88f1c21f5081",
       "name": "Only Successful Results",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
@@ -684,7 +685,7 @@
           "cellFormat": "USER_ENTERED"
         }
       },
-      "id": "1fd1f0c7-d4fd-4fff-92da-350aa59559d4",
+      "id": "fac96db0-e2a7-4067-8803-dbd61511dbd8",
       "name": "Save to Content Queue",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -699,7 +700,7 @@
       "parameters": {
         "jsCode": "// Build one HTML email for everything processed in this run\nconst rows = $input.all().map(i => i.json);\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst order = { high: 0, medium: 1, low: 2 };\nrows.sort((a, b) => (order[a.Priority] ?? 3) - (order[b.Priority] ?? 3));\nconst toClip = rows.filter(r => r.Status === 'To clip').length;\n\nconst cards = rows.map(r => `\n  <div style=\"border:1px solid #ddd;border-radius:8px;padding:12px 16px;margin:0 0 12px\">\n    <div style=\"font-size:12px;color:#666\">${esc(r.Priority).toUpperCase()} · ${esc(r.Status)} · ${esc(r.Channel)} · ${Number(r.Views || 0).toLocaleString()} views</div>\n    <div style=\"font-size:16px;font-weight:600;margin:4px 0\"><a href=\"${esc(r['Video URL'])}\">${esc(r['Video Title'])}</a></div>\n    <div><b>Hooks:</b> ${[r['Hook 1'], r['Hook 2'], r['Hook 3']].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ')}</div>\n    <div style=\"white-space:pre-line;margin-top:6px\"><b>Clip ideas:</b>\\n${esc(r['Clip Ideas'])}</div>\n    <div style=\"margin-top:6px\"><b>Post:</b> ${esc(r['YouTube Shorts Post'])} ${esc(r.Hashtags)}</div>\n    <div style=\"margin-top:6px;color:#666\"><i>${esc(r.Why)}</i></div>\n  </div>`).join('');\n\nreturn [{ json: {\n  subject: `Shorts Agent: ${toClip} to clip, ${rows.length} reviewed`,\n  html: `<div style=\"font-family:Arial,sans-serif;max-width:680px\">\n    <h2 style=\"margin:0 0 12px\">${toClip} new videos worth clipping</h2>${cards}\n    <p style=\"color:#888;font-size:12px\">Full copy is in your Content Queue sheet.</p></div>`,\n} }];"
       },
-      "id": "5d1da5a2-dba2-46ca-94ab-3e629ca685c4",
+      "id": "fe96299b-6aef-46dd-a057-ba4ed61b3b18",
       "name": "Build Email Digest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -718,7 +719,7 @@
           "appendAttribution": false
         }
       },
-      "id": "f10db434-8a59-441f-a5f2-95d279cd562a",
+      "id": "3c754723-3c8a-44b1-902a-f452d44255dd",
       "name": "Email Me",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -726,7 +727,7 @@
         2760,
         300
       ],
-      "webhookId": "5369b651-3cce-49d9-8bb2-45faacdf1fea"
+      "webhookId": "17c39d99-0020-4f0f-a576-b2edc20e4875"
     },
     {
       "parameters": {
@@ -735,7 +736,7 @@
         "width": 460,
         "color": 4
       },
-      "id": "5f9de85a-d4ee-4324-91c8-db07ded7ff2e",
+      "id": "b3bdd62a-8960-426d-a2e6-b22f27b0ae73",
       "name": "Read Me",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,

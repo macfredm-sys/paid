@@ -28,7 +28,7 @@ Paste a Link ──┘                    └─ Build Feeds ─ Fetch RSS ─ P
 
 ### 1. Import
 In n8n, go to **Workflows → Create → ⋯ → Import from File** and pick `shorts-content-agent.json`.
-You need n8n 1.9x or newer (n8n Cloud, or self-hosted with `npx n8n` or Docker).
+Tested on n8n **2.50.9**. Use n8n 2.x: n8n Cloud, or self-hosted with Docker or `npx n8n` (which needs Node 24).
 
 ### 2. Create the sheet
 Create a Google Sheet with a tab named **`Content Queue`**. Paste the header row from
@@ -64,6 +64,11 @@ Create a Google Sheet with a tab named **`Content Queue`**. Paste the header row
 - **Run more or less often:** edit **Every 2 Hours**.
 - **Use another niche:** change `channelIds`, `keywords` and `niche`. Nothing else is tied to GTA.
 - **Get Slack or Telegram messages instead of email:** replace **Email Me** with a Slack or Telegram node and use `{{ $json.subject }}`.
+
+## Regenerating the JSON
+`generate_workflow.py` builds `shorts-content-agent.json`:
+`python3 generate_workflow.py shorts-content-agent.json`.
+Editing inside n8n and re-exporting also works.
 
 ## Cost
 Each video is one Claude call of about 1–2k tokens. With `maxVideosPerRun = 8` and 12 runs a day, the worst case is about 100 calls a day. In practice it makes far fewer, because only new videos that match your keywords reach the agent.
