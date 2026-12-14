@@ -1,0 +1,951 @@
+{
+  "name": "Shorts Content Agent (Claude)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "a30d64de-e1c2-468c-aaac-f04d66ebc9f5",
+      "name": "Every 2 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Shorts Agent: process a video",
+        "formDescription": "Paste any YouTube link. The AI agent writes hooks, clip ideas and post text, adds them to your Content Queue sheet and emails you.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Video URL",
+              "placeholder": "https://www.youtube.com/watch?v=...",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Notes for the agent",
+              "fieldType": "textarea",
+              "placeholder": "Optional: angle, timestamps, who is in it..."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "074de6bf-63e3-42f1-ae97-a9e650633ad1",
+      "name": "Paste a Video Link",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        420
+      ],
+      "webhookId": "bca54a5f-86c1-4df1-90b2-d74d86068f96"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01a42de9-be6d-4e3b-ad9a-972d5b0889dd",
+              "name": "channelIds",
+              "value": "UC6VcWc1rAoWdBCM0JxrRQ3A # Rockstar Games\nUCWsDFcIhY2DBi3GB5uykGXA # IShowSpeed\nUCvCfpQXRXdJdL07pzTIA6Cw # Kai Cenat Live\nUCoEmptob-eEGKk18c2VplJg # Kai Cenat\nUCmDTrq0LNgPodDOFZiSbsww # xQc\nUCjiXtODGCCulmhwypZAWSag # Jynxzi\nUC63anZxfVGHUEmfBAf5w7pw # CaseOh\nUCh2aTKSbIyxpnOsbHsmV-ig # Agent 00",
+              "type": "string"
+            },
+            {
+              "id": "2fbbedc9-517a-4eda-a7f0-ff3265f44cd2",
+              "name": "keywords",
+              "value": "GTA 6, GTA VI, GTA6, Grand Theft Auto VI, Vice City, Leonida",
+              "type": "string"
+            },
+            {
+              "id": "d11f5c1a-7667-4a55-b731-9b07b2209e02",
+              "name": "niche",
+              "value": "GTA 6 gaming Shorts (reactions, gameplay, streamer moments)",
+              "type": "string"
+            },
+            {
+              "id": "6bb0c6f0-2258-4a81-8529-ce82010d4833",
+              "name": "lookbackHours",
+              "value": 24,
+              "type": "number"
+            },
+            {
+              "id": "384c46af-045c-4a53-aff5-eb6f46d7ff38",
+              "name": "maxVideosPerRun",
+              "value": 8,
+              "type": "number"
+            },
+            {
+              "id": "04e539a4-440b-4f3f-99ba-7ad572bf2590",
+              "name": "includeShorts",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "fdbad2c4-d8cc-4649-b1c6-57f2e43ab7ae",
+              "name": "searchDescriptions",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "a01fda11-fcee-4469-86df-e7d353ec2111",
+              "name": "notifyEmail",
+              "value": "you@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a39ee3d2-be14-45ba-93ce-820571b53584",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ],
+      "notesInFlow": true,
+      "notes": "Edit your channels, keywords and email here"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "be780878-1530-4315-91e2-b74ddb942cc3",
+              "leftValue": "={{ $json['Video URL'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "30e19a5e-9642-4a59-bcc5-79da3038c338",
+      "name": "Manual or Scheduled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per YouTube channel listed in Config.channelIds\nconst cfg = $('Config').first().json;\nconst ids = String(cfg.channelIds || '')\n  .split('\\n')\n  .map(line => line.split('#')[0].trim())\n  .filter(id => /^UC[\\w-]{22}$/.test(id));\n\nreturn ids.map(id => ({\n  json: { channelId: id, feedUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${id}` },\n}));"
+      },
+      "id": "54f20d0b-eeed-479b-988b-563f02de496f",
+      "name": "Build Feed URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.feedUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "xml"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "ddc2c0ec-be80-472d-b235-332be8ee17ee",
+      "name": "Fetch Channel Feed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the YouTube RSS feeds, keep fresh videos that match your keywords,\n// rank them by views and cap how many go to the AI (controls cost).\nconst cfg = $('Config').first().json;\nconst lookbackMs = Number(cfg.lookbackHours || 24) * 3600 * 1000;\nconst maxVideos = Number(cfg.maxVideosPerRun || 8);\nconst includeShorts = cfg.includeShorts === true || cfg.includeShorts === 'true';\n// Off by default: many channels put \"GTA 6\" in every description's boilerplate\nconst searchDescriptions = cfg.searchDescriptions === true || cfg.searchDescriptions === 'true';\nconst keywords = String(cfg.keywords || '')\n  .split(',').map(k => k.trim().toLowerCase()).filter(Boolean);\n\nconst decode = s => String(s || '')\n  .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n  .replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").trim();\nconst tag = (block, name) => {\n  const m = block.match(new RegExp(`<${name}[^>]*>([\\\\s\\\\S]*?)</${name}>`));\n  return m ? decode(m[1]) : '';\n};\nconst attr = (block, name, a) => {\n  const m = block.match(new RegExp(`<${name}[^>]*\\\\s${a}=\"([^\"]*)\"`));\n  return m ? decode(m[1]) : '';\n};\n\nconst now = Date.now();\nconst videos = [];\nfor (const item of $input.all()) {\n  const xml = item.json.xml;\n  if (typeof xml !== 'string' || !xml.includes('<feed')) continue; // feed failed: skip\n  const channel = tag(xml.split('<entry>')[0], 'title');\n  for (const entry of xml.split('<entry>').slice(1)) {\n    const videoId = tag(entry, 'yt:videoId');\n    const title = tag(entry, 'title');\n    const description = tag(entry, 'media:description');\n    const link = attr(entry, 'link', 'href');\n    const published = tag(entry, 'published');\n    const isShort = link.includes('/shorts/');\n    const views = Number(attr(entry, 'media:statistics', 'views') || 0);\n\n    if (!videoId || !published) continue;\n    if (now - new Date(published).getTime() > lookbackMs) continue;\n    if (isShort && !includeShorts) continue;\n    const haystack = (searchDescriptions ? `${title} ${description}` : title).toLowerCase();\n    if (keywords.length && !keywords.some(k => haystack.includes(k))) continue;\n\n    videos.push({\n      videoId, title, channel, isShort, views, published,\n      url: `https://www.youtube.com/watch?v=${videoId}`,\n      thumbnail: attr(entry, 'media:thumbnail', 'url'),\n      description: description.slice(0, 1500),\n      notes: '',\n      source: 'scheduled',\n    });\n  }\n}\n\nvideos.sort((a, b) => b.views - a.views);\nreturn videos.slice(0, maxVideos).map(v => ({ json: v }));"
+      },
+      "id": "e2400af6-3ab2-4f8f-a091-cb3270f59f8f",
+      "name": "Parse & Filter New Videos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1140,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsRepeatedInPreviousExecutions",
+        "dedupeValue": "={{ $json.videoId }}",
+        "options": {
+          "historySize": 10000
+        }
+      },
+      "id": "e665caf1-7a55-4df8-a81e-231e3a367b7c",
+      "name": "Skip Already Processed",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.youtube.com/oembed",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json['Video URL'] }}"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "8dc89bb3-b179-4a77-9bd2-73686160d3ce",
+      "name": "Get Video Info",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        420
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fdff4e69-03a6-4b14-9422-0f605169b7d9",
+              "name": "videoId",
+              "value": "={{ (($('Manual or Scheduled?').item.json['Video URL'] || '').match(/(?:v=|youtu\\.be\\/|shorts\\/|live\\/)([\\w-]{11})/) || [])[1] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "35308986-230a-4d97-a45b-36975d1b9d9f",
+              "name": "title",
+              "value": "={{ $json.title || 'Unknown title' }}",
+              "type": "string"
+            },
+            {
+              "id": "2995b2ed-9feb-47f6-9f7a-713df7212e63",
+              "name": "channel",
+              "value": "={{ $json.author_name || 'Unknown channel' }}",
+              "type": "string"
+            },
+            {
+              "id": "77068c15-0eef-4147-ab81-5b7b57502fe1",
+              "name": "url",
+              "value": "={{ $('Manual or Scheduled?').item.json['Video URL'] }}",
+              "type": "string"
+            },
+            {
+              "id": "2532ee21-1c3a-443f-b5f9-47821b8cce4c",
+              "name": "thumbnail",
+              "value": "={{ $json.thumbnail_url || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a66bb202-0cc3-48cd-b5f2-ec700f273ff0",
+              "name": "isShort",
+              "value": "={{ $('Manual or Scheduled?').item.json['Video URL'].includes('/shorts/') }}",
+              "type": "boolean"
+            },
+            {
+              "id": "5911bd7c-2df7-485b-8075-0483a1537774",
+              "name": "views",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "40653f2a-194e-4b47-b4be-bbbbdeee0e6f",
+              "name": "published",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "b157a727-5a91-4aca-85f4-04944e22b264",
+              "name": "description",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "d344ce24-f8de-4208-b4ec-743761dad998",
+              "name": "notes",
+              "value": "={{ $('Manual or Scheduled?').item.json['Notes for the agent'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "e5a10a13-73f1-4f4c-b47d-57c6f1e9891d",
+              "name": "source",
+              "value": "manual",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "26139f26-6170-4b26-b1c0-e32a000d4370",
+      "name": "Normalize Manual Video",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        420
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "fc36d9cd-5f97-47a6-8d57-6f8f41f0691d",
+      "name": "Video Queue",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Video to analyse:\nTitle: {{ $json.title }}\nChannel: {{ $json.channel }}\nURL: {{ $json.url }}\nPublished: {{ $json.published }}\nViews so far: {{ $json.views }}\nIs already a Short: {{ $json.isShort }}\nDescription:\n{{ $json.description || '(none)' }}\n\nCreator notes: {{ $json.notes || '(none)' }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a Shorts content strategist for a creator in this niche: {{ $('Config').first().json.niche }}.\nFor each YouTube video you receive, decide whether it is worth clipping into vertical Shorts and write ready-to-post copy.\n\nRules:\n- Hooks: 6 words max, ALL CAPS, creator's name first, then the moment (e.g. \"SPEED FOUND KFC IN GTA 6\"). Only promise what the video could actually show.\n- Titles: up to 70 characters, starting with the creator's name.\n- Clip ideas: concrete moments a stranger would stop scrolling for. Each needs a premise (something nameable) and a payoff the viewer sees. No interviews, menus, backstory or opinions.\n- No spoilers: never pitch story endings, full cutscenes or leaked footage.\n- Always credit the creator or channel by their real name.\n- Hashtags: 3 to 5, lowercase, always relevant.\n- Priority: high = big creator or big views and a clear clippable moment; low = talky, off-niche or already a Short.\n- If the video is not worth clipping, set worth_clipping to false and explain why in one sentence; still fill the other fields briefly.\n- Write in English. Return only the structured output.",
+          "maxIterations": 5
+        }
+      },
+      "id": "8e0a39c7-4f15-48d3-910d-292c30c4d435",
+      "name": "Shorts Content Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-5-5"
+        },
+        "options": {
+          "maxTokensToSample": 2000,
+          "temperature": 0.7
+        }
+      },
+      "id": "568247c8-b79b-4c44-9ae1-593b42c52e21",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1720,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"worth_clipping\": {\n      \"type\": \"boolean\"\n    },\n    \"priority\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"high\",\n        \"medium\",\n        \"low\"\n      ]\n    },\n    \"why\": {\n      \"type\": \"string\",\n      \"description\": \"One sentence: why this priority\"\n    },\n    \"creator_credit\": {\n      \"type\": \"string\"\n    },\n    \"hook_titles\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"minItems\": 3,\n      \"maxItems\": 3\n    },\n    \"short_title\": {\n      \"type\": \"string\",\n      \"description\": \"Up to 70 characters, creator name first\"\n    },\n    \"clip_ideas\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"moment\": {\n            \"type\": \"string\"\n          },\n          \"hook\": {\n            \"type\": \"string\"\n          }\n        },\n        \"required\": [\n          \"moment\",\n          \"hook\"\n        ]\n      },\n      \"maxItems\": 5\n    },\n    \"caption\": {\n      \"type\": \"string\",\n      \"description\": \"On-screen caption / first line\"\n    },\n    \"youtube_shorts_post\": {\n      \"type\": \"string\"\n    },\n    \"tiktok_post\": {\n      \"type\": \"string\"\n    },\n    \"instagram_post\": {\n      \"type\": \"string\"\n    },\n    \"hashtags\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"minItems\": 3,\n      \"maxItems\": 5\n    }\n  },\n  \"required\": [\n    \"worth_clipping\",\n    \"priority\",\n    \"why\",\n    \"creator_credit\",\n    \"hook_titles\",\n    \"short_title\",\n    \"clip_ideas\",\n    \"caption\",\n    \"youtube_shorts_post\",\n    \"tiktok_post\",\n    \"instagram_post\",\n    \"hashtags\"\n  ]\n}"
+      },
+      "id": "86980a5f-acbc-46df-b823-a539da0d23b3",
+      "name": "Structured Output",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1960,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b9c4c023-ead9-49cf-a77a-e70c0664156d",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a0539f7f-f34f-41d0-8fed-f39f7f0353f9",
+      "name": "Only Successful Results",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        2100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Content Queue"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date Added": "={{ $now.toFormat('yyyy-MM-dd HH:mm') }}",
+            "Status": "={{ $json.output.worth_clipping ? 'To clip' : 'Skipped' }}",
+            "Priority": "={{ $json.output.priority }}",
+            "Channel": "={{ $('Video Queue').item.json.channel }}",
+            "Video Title": "={{ $('Video Queue').item.json.title }}",
+            "Video URL": "={{ $('Video Queue').item.json.url }}",
+            "Published": "={{ $('Video Queue').item.json.published }}",
+            "Views": "={{ $('Video Queue').item.json.views }}",
+            "Hook 1": "={{ $json.output.hook_titles[0] || '' }}",
+            "Hook 2": "={{ $json.output.hook_titles[1] || '' }}",
+            "Hook 3": "={{ $json.output.hook_titles[2] || '' }}",
+            "Short Title": "={{ $json.output.short_title }}",
+            "Clip Ideas": "={{ ($json.output.clip_ideas || []).map((c, i) => `${i + 1}. ${c.hook}: ${c.moment}`).join('\\n') }}",
+            "Caption": "={{ $json.output.caption }}",
+            "YouTube Shorts Post": "={{ $json.output.youtube_shorts_post }}",
+            "TikTok Post": "={{ $json.output.tiktok_post }}",
+            "Instagram Post": "={{ $json.output.instagram_post }}",
+            "Hashtags": "={{ ($json.output.hashtags || []).join(' ') }}",
+            "Credit": "={{ $json.output.creator_credit }}",
+            "Why": "={{ $json.output.why }}",
+            "Clipper Prompt": "={{ 'make Shorts from ' + $('Video Queue').item.json.url }}",
+            "Source": "={{ $('Video Queue').item.json.source }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date Added",
+              "displayName": "Date Added",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video Title",
+              "displayName": "Video Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Video URL",
+              "displayName": "Video URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Published",
+              "displayName": "Published",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Views",
+              "displayName": "Views",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hook 1",
+              "displayName": "Hook 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hook 2",
+              "displayName": "Hook 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hook 3",
+              "displayName": "Hook 3",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Short Title",
+              "displayName": "Short Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Clip Ideas",
+              "displayName": "Clip Ideas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "YouTube Shorts Post",
+              "displayName": "YouTube Shorts Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TikTok Post",
+              "displayName": "TikTok Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram Post",
+              "displayName": "Instagram Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hashtags",
+              "displayName": "Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Credit",
+              "displayName": "Credit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Why",
+              "displayName": "Why",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Clipper Prompt",
+              "displayName": "Clipper Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "id": "1fd1f0c7-d4fd-4fff-92da-350aa59559d4",
+      "name": "Save to Content Queue",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2320,
+        300
+      ],
+      "notesInFlow": true,
+      "notes": "Paste your Google Sheet URL in Document"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build one HTML email for everything processed in this run\nconst rows = $input.all().map(i => i.json);\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst order = { high: 0, medium: 1, low: 2 };\nrows.sort((a, b) => (order[a.Priority] ?? 3) - (order[b.Priority] ?? 3));\nconst toClip = rows.filter(r => r.Status === 'To clip').length;\n\nconst cards = rows.map(r => `\n  <div style=\"border:1px solid #ddd;border-radius:8px;padding:12px 16px;margin:0 0 12px\">\n    <div style=\"font-size:12px;color:#666\">${esc(r.Priority).toUpperCase()} · ${esc(r.Status)} · ${esc(r.Channel)} · ${Number(r.Views || 0).toLocaleString()} views</div>\n    <div style=\"font-size:16px;font-weight:600;margin:4px 0\"><a href=\"${esc(r['Video URL'])}\">${esc(r['Video Title'])}</a></div>\n    <div><b>Hooks:</b> ${[r['Hook 1'], r['Hook 2'], r['Hook 3']].filter(Boolean).map(esc).join(' &nbsp;|&nbsp; ')}</div>\n    <div style=\"white-space:pre-line;margin-top:6px\"><b>Clip ideas:</b>\\n${esc(r['Clip Ideas'])}</div>\n    <div style=\"margin-top:6px\"><b>Post:</b> ${esc(r['YouTube Shorts Post'])} ${esc(r.Hashtags)}</div>\n    <div style=\"margin-top:6px;color:#666\"><i>${esc(r.Why)}</i></div>\n  </div>`).join('');\n\nreturn [{ json: {\n  subject: `Shorts Agent: ${toClip} to clip, ${rows.length} reviewed`,\n  html: `<div style=\"font-family:Arial,sans-serif;max-width:680px\">\n    <h2 style=\"margin:0 0 12px\">${toClip} new videos worth clipping</h2>${cards}\n    <p style=\"color:#888;font-size:12px\">Full copy is in your Content Queue sheet.</p></div>`,\n} }];"
+      },
+      "id": "5d1da5a2-dba2-46ca-94ab-3e629ca685c4",
+      "name": "Build Email Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Config').first().json.notifyEmail }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f10db434-8a59-441f-a5f2-95d279cd562a",
+      "name": "Email Me",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2760,
+        300
+      ],
+      "webhookId": "5369b651-3cce-49d9-8bb2-45faacdf1fea"
+    },
+    {
+      "parameters": {
+        "content": "## Shorts Content Agent\n**Every 2 hours** it checks your YouTube channels, keeps fresh videos matching your keywords, skips ones it already did, and asks **Claude** for hooks, clip ideas and ready-to-paste post text. Results go to Google Sheets and you get one email.\n\n**Or** open the form (Paste a Video Link) to run it on any single video.\n\n**Setup:** 1) Edit *Config*. 2) Add credentials on *Claude*, *Save to Content Queue*, *Email Me*. 3) Paste your sheet URL. 4) Activate.",
+        "height": 300,
+        "width": 460,
+        "color": 4
+      },
+      "id": "5f9de85a-d4ee-4324-91c8-db07ded7ff2e",
+      "name": "Read Me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -160
+      ]
+    }
+  ],
+  "connections": {
+    "Every 2 Hours": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paste a Video Link": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Manual or Scheduled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual or Scheduled?": {
+      "main": [
+        [
+          {
+            "node": "Get Video Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Feed URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Feed URLs": {
+      "main": [
+        [
+          {
+            "node": "Fetch Channel Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Channel Feed": {
+      "main": [
+        [
+          {
+            "node": "Parse & Filter New Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & Filter New Videos": {
+      "main": [
+        [
+          {
+            "node": "Skip Already Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Already Processed": {
+      "main": [
+        [
+          {
+            "node": "Video Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video Info": {
+      "main": [
+        [
+          {
+            "node": "Normalize Manual Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Manual Video": {
+      "main": [
+        [
+          {
+            "node": "Video Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Queue": {
+      "main": [
+        [
+          {
+            "node": "Shorts Content Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Shorts Content Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Shorts Content Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shorts Content Agent": {
+      "main": [
+        [
+          {
+            "node": "Only Successful Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Successful Results": {
+      "main": [
+        [
+          {
+            "node": "Save to Content Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Content Queue": {
+      "main": [
+        [
+          {
+            "node": "Build Email Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Email Digest": {
+      "main": [
+        [
+          {
+            "node": "Email Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "pinData": {},
+  "active": false,
+  "tags": []
+}
